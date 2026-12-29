@@ -47,12 +47,6 @@ https://github.com/user-attachments/assets/8645aa35-5735-4793-9682-08bb7e15b8aa
 
 Full details, limits and acceptance tests live in `BUILD.md` and `SPEC.md`.
 
-## Architecture
-
-Muse OS is a two-layer system. The desktop shell — window manager, settings and layout state, and registry-driven apps — runs entirely in the frontend as a single local bundle with no external CDN at runtime. Every operation crosses one boundary: declared server actions. On the server side, each action passes an owner-only access check and a policy engine (paths, file types, quota, command allowlist) before it can touch the workspace store, the allowlist terminal engine, or the read-only system reader, and writes and rejections are recorded in an audit log. Writes stay confined to the virtual workspace, whose quota is half of the measured runtime filesystem; the host filesystem, shell, SSH and arbitrary program execution stay sealed.
-
-<img width="1920" height="1928" alt="Muse OS core system architecture" src="https://github.com/user-attachments/assets/3122202b-5e7a-46cc-8f0b-631150a6e057" />
-
 ## Build your own
 
 Muse OS is a one-time build per Muse, so it is shared as documents, not as an installable skill:
@@ -71,6 +65,25 @@ Wait for my approval before each later phase.
 ```
 
 Pin a tag or commit rather than following the latest branch, so the guide you build from does not change underneath you.
+
+## Architecture
+
+<img width="1920" alt="Muse OS core system architecture" src="https://github.com/user-attachments/assets/3122202b-5e7a-46cc-8f0b-631150a6e057" />
+
+Muse OS is a two-layer system, with a single boundary between them: **declared server actions**. Nothing in the frontend touches storage or system state directly.
+
+**Desktop shell (frontend)**
+The window manager, settings and layout state, and registry-driven apps run entirely in the browser as a single local bundle — no external CDN at runtime.
+
+**Server layer**
+Every action passes two gates before it runs:
+
+1. **Access check** — owner-only, enforced on every action, not just at page load.
+2. **Policy engine** — validates paths, file types, quota, and the terminal command allowlist.
+
+Only then can an action reach the workspace store, the allowlist terminal engine, or the read-only system reader. Writes and rejections are recorded in an audit log.
+
+> Writes stay confined to the virtual workspace, whose quota is half of the measured runtime filesystem. The host filesystem, shell, SSH, and arbitrary program execution stay sealed.
 
 ## Status
 
